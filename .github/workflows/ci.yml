@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # pyproject.toml has path dependencies on ../bridge and ../solving, so the three repos
+      # are checked out side by side (all public: no token needed)
+      - uses: actions/checkout@v4
+        with:
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          repository: The-WILDS-Project/wilds-bridge
+          path: bridge
+      - uses: actions/checkout@v4
+        with:
+          repository: The-WILDS-Project/wilds-solving
+          path: solving
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+          enable-cache: true
+          cache-dependency-glob: control/uv.lock
+      - name: Install
+        working-directory: control
+        run: uv sync --frozen --group dev
+      - name: Lint
+        working-directory: control
+        run: uv run --no-sync ruff check .
+      - name: Test
+        working-directory: control
+        run: uv run --no-sync pytest -q
