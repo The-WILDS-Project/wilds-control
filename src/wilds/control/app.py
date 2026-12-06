@@ -7,6 +7,7 @@ from . import config, errors, paths
 from .adc import close_adc, get_adc
 from .cover import close_cover, get_cover
 from .filing import close_filing, get_filing
+from .focus import get_focus_cal
 from .guide_camera import close_guide_camera, get_guide_camera
 from .jobs import manager as job_manager
 from .lease import state as lease
@@ -51,6 +52,7 @@ async def lifespan(app: FastAPI):
     get_slit()
     get_cover()
     get_adc()
+    get_focus_cal()
     get_telescope()
     get_filing().start()
     if config.get().autostart:

@@ -76,7 +76,7 @@ class SkyConfig(BaseModel):
     field_file: Path | None = None
     catalog_name: str = "GAIADR3"
     mag_column: str = "phot_g_mean_mag"
-    mag_limit: float = Field(18.0, gt=0, le=22)  # the faintest star drawn
+    mag_limit: float = Field(default=18.0, gt=0, le=22)  # the faintest star drawn
 
 
 class SolverConfig(BaseModel):

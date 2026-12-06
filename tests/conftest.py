@@ -97,6 +97,16 @@ def fresh_adc():
 
 
 @pytest.fixture(autouse=True)
+def fresh_focus():
+    """Each test builds its own focus calibration handle."""
+    from wilds.control import focus
+
+    focus.reset()
+    yield
+    focus.reset()
+
+
+@pytest.fixture(autouse=True)
 def fresh_field_solver():
     """Each test builds its own plate solver."""
     from wilds.control import field_solver, optics_calibration
