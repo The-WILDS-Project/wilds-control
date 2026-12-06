@@ -121,3 +121,16 @@ def test_status_carries_every_sections_version(client):
     client.put(URL, json={"values": {"single_frame": {"gain": 150}}, "version": 0}, headers=h)
     versions = client.get("/status").json()["conf_versions"]
     assert versions["guide-camera/conf"] == 1 and versions["guide-camera/cal"] == 0
+
+
+def test_focus_calibration_is_served_and_saved_with_the_lease(client):
+    url = "/config/focus/cal"
+    assert client.get("/config").json()["components"]["focus"] == ["cal"]
+    body = client.get(url).json()
+    assert body["version"] == 0
+    assert body["values"] == {"offset_adc_m": None, "offset_no_adc_m": None}
+    assert body["json_schema"]["properties"]["offset_adc_m"]["unit"] == "m"
+    h = hold_lease(client)
+    r = client.put(url, json={"values": {"offset_no_adc_m": 2.8e-3}, "version": 0}, headers=h)
+    assert r.status_code == 200
+    assert client.get(url).json()["values"]["offset_no_adc_m"] == 2.8e-3
