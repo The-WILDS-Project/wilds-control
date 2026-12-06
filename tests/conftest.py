@@ -66,6 +66,17 @@ def no_outside_network(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def astropy_offline():
+    """astropy downloads Earth-orientation (IERS) and leap-second tables when it needs them, and
+    refuses to guess when the bundled ones are old. Neither is wanted in a test: no download, no
+    age check (the accuracy of the table is not what any test is about)."""
+    from astropy.utils import iers
+
+    with iers.conf.set_temp("auto_download", False), iers.conf.set_temp("auto_max_age", None):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def wilds_root(tmp_path, monkeypatch):
     """Every test has its own WILDS_ROOT, and no test touches a real /opt/wilds or data mount."""
     root = tmp_path / "wilds-root"
